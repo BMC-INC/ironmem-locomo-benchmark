@@ -151,6 +151,7 @@ async def eval_one(clients, cfg, sem, conv, q_index, qa, strategy, judge_adversa
         "retrieved_context": context_text,
         "num_retrieved": len(memories),
         "generated_answer": answer,
+        "raw_answer": answer,
         "answer_trace": answer_trace,
         "score": score,
         "error": error,
@@ -204,7 +205,17 @@ def aggregate(rows: list[dict], include_adversarial: bool) -> tuple[dict, dict]:
 def write_output(strategy, results, counts, rows, cfg, args) -> Path:
     errors = sum(1 for r in rows if r["error"])
     out = {
-        "system": f"IronMem v0.4.0 ({strategy})",
+        "system": f"IronMem ({strategy})",
+        "question_hints": cfg.question_hints,
+        "route": cfg.route,
+        "rerank": cfg.rerank,
+        "pool": cfg.pool,
+        "retrieve_limit": cfg.retrieve_limit,
+        "multi_query": cfg.multi_query,
+        "supplement_multi_query": cfg.supplement_multi_query,
+        "supplement_limit": cfg.supplement_limit,
+        "supplement_hints_only": cfg.supplement_hints_only,
+        "answer_rewriting": False,
         "benchmark": "LoCoMo",
         "dataset_version": args.dataset_version,
         "ingest_strategy": strategy,
@@ -242,7 +253,8 @@ def write_output(strategy, results, counts, rows, cfg, args) -> Path:
         tag = "dryrun_" if args.dry_run else ""
         judge = cfg.judge_model.replace("/", "-")
         path = results_dir / f"locomo_{tag}{strategy}_{judge}_{stamp}.json"
-    path.write_text(json.dumps(out, indent=2))
+    with path.open("x", encoding="utf-8") as output:
+        json.dump(out, output, indent=2)
     return path
 
 
@@ -343,6 +355,8 @@ def parse_args(argv=None) -> argparse.Namespace:
         default=None,
         help="max supplemental memories appended after reranked retrieval (default from config)",
     )
+    p.add_argument("--question-hints", action="store_true",
+                   help="enable benchmark-specific queries during routed supplemental retrieval")
     p.add_argument(
         "--supplement-hints-only",
         action="store_true",
@@ -359,7 +373,21 @@ def parse_args(argv=None) -> argparse.Namespace:
         help="fail before scoring unless /status reports rerank.backend=cross_encoder and cross_encoder_ready=true",
     )
     p.add_argument("--dataset-version", default="original", help="label only (original | refined)")
-    return p.parse_args(argv)
+    args = p.parse_args(argv)
+    if args.output and args.strategy == "both":
+        p.error("omit --output with --strategy both so each run has its own result")
+    if args.output:
+        path = Path(args.output)
+        if not path.is_absolute():
+            path = REPO_ROOT / (path if path.parts[:1] == ("results",) else Path("results") / path)
+        if path.exists():
+            p.error("output already exists, choose a new filename")
+    if (args.question_hints or args.supplement_hints_only) and not (
+        args.route and args.rerank and (args.supplement_multi_query or 0) > 0
+        and (args.supplement_limit is None or args.supplement_limit > 0)
+    ):
+        p.error("hints need --route --rerank --supplement-multi-query N with a positive supplement budget")
+    return args
 
 
 def build_config(args) -> Config:
@@ -387,6 +415,7 @@ def build_config(args) -> Config:
     if args.supplement_limit is not None:
         cfg.supplement_limit = args.supplement_limit
     cfg.supplement_hints_only = args.supplement_hints_only
+    cfg.question_hints = args.supplement_hints_only or getattr(args, "question_hints", False)
     cfg.route = args.route
     if args.vertex_project:
         cfg.vertex_project = args.vertex_project

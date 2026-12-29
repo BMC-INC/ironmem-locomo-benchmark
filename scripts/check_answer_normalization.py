@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Regression check for deterministic LoCoMo answer normalization.
+"""Historical replay only for deterministic LoCoMo answer normalization.
 
 This uses saved canary artifacts, so it is fast, offline, and does not spend
 Gemini, judge, or GPU time. It validates the answer-shape fixes that were added
@@ -15,7 +15,8 @@ from pathlib import Path
 REPO_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO_ROOT))
 
-from benchmark.query import deterministic_hint_queries, normalize_answer_for_question
+from benchmark.query import deterministic_hint_queries  # noqa: E402
+from scripts.legacy_normalizer import normalize_answer_for_question  # noqa: E402
 
 
 DEFAULT_ARTIFACT = Path(

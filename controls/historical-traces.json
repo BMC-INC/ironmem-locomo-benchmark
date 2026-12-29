@@ -1,0 +1,17 @@
+{
+  "artifact_sha256": "142bbec973090f2ac4a87bccc3827ac3a43d0478117998fb087569b390dd556d",
+  "judge": "exact",
+  "paired_answers": {
+    "questions": 1540,
+    "raw_correct": 233,
+    "normalized_correct": 337,
+    "changes": 125,
+    "corrections": 106,
+    "regressions": 2,
+    "raw_token_f1": 0.46239459955582984,
+    "normalized_token_f1": 0.5148850154195531,
+    "recall": null,
+    "raw_accuracy": 0.1512987012987013,
+    "normalized_accuracy": 0.21883116883116882
+  }
+}

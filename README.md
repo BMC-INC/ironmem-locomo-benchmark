@@ -12,6 +12,8 @@ checking the evidence behind IronMem's published claims.
 
 [Verify a result](#verify-the-published-result-offline) · [Run an evaluation](#reproducing) · [Methodology](#methodology) · [Limitations](#what-the-headline-does-not-claim)
 
+**Scoring change in harness 0.2.0.** The published 72.4% includes question-specific processing. The old rules could substitute an answer that the retrieved text did not support. New runs score the answerer's own words. Read the [matched comparison](CONTROL_REPORT.md) before using the historical result.
+
 ## Verify the published result offline
 
 Python 3.11+ is sufficient to check the headline artifact. This does not install
@@ -127,6 +129,23 @@ Standard memory benchmarks primarily measure answer or retrieval quality: did th
 
 IronMem tracks these properties alongside retrieval. Benchmark accuracy therefore measures only one dimension of the system.
 
+## Tools and locations
+
+For the offline controls, use Python 3.11+ in `.venv` with `python -m pip install -r requirements.txt`. This repository owns the harness and the saved results under `results/`. Keep the upstream LoCoMo dataset in `data/locomo10.json` outside Git. Set `BIN` to the executable from the [IronMem repository](https://github.com/BMC-INC/Iron-mem), built with `cargo build --locked`. Check it with `"$BIN" --version`. The control uses 0.5.2, a temporary SQLite database and keyword retrieval. It needs no model cache or hosted provider.
+
+Run the following from the repository root. Ruff 0.17.7 and ty 1.4.0 are optional development tools on PATH.
+
+```sh
+python -m compileall -q benchmark scripts tests
+python -m unittest discover -s tests -v
+ruff check --select E4,E7,E9,F benchmark tests scripts/compare_retrieval.py scripts/legacy_normalizer.py scripts/check_answer_normalization.py
+ty check --python .venv/bin/python benchmark tests scripts/compare_retrieval.py scripts/legacy_normalizer.py scripts/check_answer_normalization.py
+python scripts/compare_retrieval.py --binary "$BIN" --data data/locomo10.json
+python scripts/compare_retrieval.py --historical results/full_gpu_p100_k25_v2agg_normhints9_20260701T233607Z.json
+```
+
+The first comparison starts its own authenticated loopback server and verifies that it opened an empty fixture database before writing. The second reads saved answer traces only. The [control report](CONTROL_REPORT.md) explains how to interpret both.
+
 ## Reproducing
 
 ### Prerequisites
@@ -165,7 +184,7 @@ python -m benchmark.run --strategy hybrid --concurrency 8 \
 
 ### Run evaluation
 
-The harness exposes the retrieval, answer-prompt, synthesis, reranking, and normalization controls used throughout the committed run history. Establish a baseline on your own isolated corpus, then compare configurations using the same corpus and judge. The saved historical results alone do not recreate the live database state used in July 2026.
+The default runner disables question-specific hints. For a separate diagnostic run, add `--question-hints --route --rerank --supplement-multi-query 1`. Add `--supplement-hints-only` to skip model-generated supplements. Both options leave the answer untouched. Only offline replay tools import the historical rewriting rules. Establish a baseline on your own isolated corpus, then compare configurations using the same corpus and judge. The saved historical results alone do not recreate the live database state used in July 2026.
 
 ```bash
 # Evaluate the V2 baseline configuration against your already-ingested corpus

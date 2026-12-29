@@ -1,0 +1,73 @@
+{
+  "version": "ironmem 0.5.2",
+  "dataset_sha256": "79fa87e90f04081343b8c8debecb80a9a6842b76a7aa537dc9fdf651ea698ff4",
+  "k": 25,
+  "answerer": "sentence-overlap",
+  "judge": "exact",
+  "arms": {
+    "baseline": {
+      "questions": 1540,
+      "labeled_questions": 1536,
+      "evidence": 2354,
+      "found": 1387,
+      "raw_correct": 0,
+      "normalized_correct": 0,
+      "changes": 0,
+      "corrections": 0,
+      "regressions": 0,
+      "raw_token_f1": 0.07612640196463082,
+      "normalized_token_f1": 0.07612640196463082,
+      "recall": 0.5892098555649957,
+      "raw_accuracy": 0.0,
+      "normalized_accuracy": 0.0
+    },
+    "hints": {
+      "questions": 1540,
+      "labeled_questions": 1536,
+      "evidence": 2354,
+      "found": 1349,
+      "raw_correct": 0,
+      "normalized_correct": 0,
+      "changes": 0,
+      "corrections": 0,
+      "regressions": 0,
+      "raw_token_f1": 0.07230193345319764,
+      "normalized_token_f1": 0.07230193345319764,
+      "recall": 0.5730671197960917,
+      "raw_accuracy": 0.0,
+      "normalized_accuracy": 0.0
+    },
+    "legacy_rewrites": {
+      "questions": 1540,
+      "labeled_questions": 1536,
+      "evidence": 2354,
+      "found": 1387,
+      "raw_correct": 0,
+      "normalized_correct": 92,
+      "changes": 128,
+      "corrections": 92,
+      "regressions": 0,
+      "raw_token_f1": 0.07612640196463082,
+      "normalized_token_f1": 0.1361243196479703,
+      "recall": 0.5892098555649957,
+      "raw_accuracy": 0.0,
+      "normalized_accuracy": 0.05974025974025974
+    },
+    "both": {
+      "questions": 1540,
+      "labeled_questions": 1536,
+      "evidence": 2354,
+      "found": 1349,
+      "raw_correct": 0,
+      "normalized_correct": 90,
+      "changes": 126,
+      "corrections": 90,
+      "regressions": 0,
+      "raw_token_f1": 0.07230193345319764,
+      "normalized_token_f1": 0.13101802228753565,
+      "recall": 0.5730671197960917,
+      "raw_accuracy": 0.0,
+      "normalized_accuracy": 0.05844155844155844
+    }
+  }
+}
