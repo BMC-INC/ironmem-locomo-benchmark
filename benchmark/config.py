@@ -107,6 +107,7 @@ class Config:
     supplement_multi_query: int = 0
     supplement_limit: int = 8
     supplement_hints_only: bool = False
+    question_hints: bool = False
     # E-mem-style answer path for multi-hop/list questions: fetch source-backed
     # episodes for the retrieved memories, extract only question-relevant evidence,
     # then answer from that compact evidence set.

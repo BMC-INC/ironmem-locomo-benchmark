@@ -72,16 +72,17 @@ def _args_for(meta: dict, a) -> SimpleNamespace:
         episodic_episode_limit=meta.get("episodic_episode_limit"),
         episodic_max_original_chars=meta.get("episodic_max_original_chars"),
         concurrency=a.concurrency,
-        retrieve_limit=a.retrieve_limit,
-        pool=a.pool,
-        multi_query=a.multi_query,
-        supplement_multi_query=0,
-        supplement_limit=None,
-        supplement_hints_only=False,
-        route=a.route,
+        retrieve_limit=meta.get("retrieve_limit", a.retrieve_limit),
+        pool=meta.get("pool", a.pool),
+        multi_query=meta.get("multi_query", a.multi_query),
+        question_hints=meta.get("question_hints", False),
+        supplement_multi_query=meta.get("supplement_multi_query", 0),
+        supplement_limit=meta.get("supplement_limit"),
+        supplement_hints_only=meta.get("supplement_hints_only", False),
+        route=meta.get("route", a.route),
         vertex_project=a.vertex_project,
         vertex_location=a.vertex_location,
-        rerank=a.rerank,
+        rerank=meta.get("rerank", a.rerank),
     )
 
 
@@ -149,6 +150,10 @@ def main(argv=None) -> int:
         console.print("[green]--plan: no API calls made.[/green]")
         return 0
 
+    if doc.get("answer_rewriting") is not False or any(
+        (r.get("answer_trace") or {}).get("answer_normalization") for r in per_q
+    ):
+        p.error("Cannot mix historical or unverified scoring with raw answers. Start a fresh run.")
     cfg = build_config(_args_for(doc, a))
     new_rows = asyncio.run(_reanswer(cfg, conversations, items, strategy))
 
@@ -173,7 +178,8 @@ def main(argv=None) -> int:
     })
 
     out = Path(a.output) if a.output else src.with_name(src.stem + "_SALVAGED.json")
-    json.dump(doc, open(out, "w"), indent=2)
+    with out.open("x", encoding="utf-8") as output:
+        json.dump(doc, output, indent=2)
     console.print(f"\n[bold]re-answered {len(new_rows)}[/bold] | "
                   f"still errored {len(still_err)} | total error_count now {errors}")
     console.print(f"results: {results}")
